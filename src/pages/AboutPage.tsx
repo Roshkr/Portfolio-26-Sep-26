@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import {
   DESIGNER_INFO,
@@ -8,56 +8,82 @@ import {
 } from '../data/portfolioData';
 import { CompanyLogoMark } from '../components/CompanyLogoMarks';
 import { WindowControls } from '../components/WindowControls';
-import { ScrollTvPortrait } from '../components/ScrollTvPortrait';
+import Lanyard from '../components/Lanyard';
+import cardPhotoBW from '../assets/images/Card Photo BW.jpg';
+import lineImage from '../assets/images/Line image.jpg';
 
 export const AboutPage: React.FC = () => {
-  const tvTrackRef = useRef<HTMLElement>(null);
+  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' && window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   return (
     <div className="about-page w-full">
-      {/* Hero Bio Section */}
-      <section ref={tvTrackRef} className="about-hero-scroll-track pt-12 pb-0 md:pt-16 md:pb-0 max-w-6xl mx-auto px-4 sm:px-6 xl:px-8">
-        <div className="retro-window-titlebar">
-          <span>PROFILE.TXT</span>
-          <WindowControls />
-        </div>
-        <div className="about-hero-layout relative grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6 items-start">
-          {/* Left Text Column */}
-          <div className="about-hero-copy-content order-first space-y-4 lg:order-first lg:col-span-7">
-            <div className="space-y-3">
-              <h1 className="text-[clamp(3rem,7vw,6.25rem)] font-extrabold tracking-[-0.06em] text-slate-950 leading-[1.02]">
-                I design clear workflows for complex products.
-              </h1>
-              <p className="inline-block border-2 border-black bg-[#000080] px-3 py-2 text-base sm:text-xl font-bold text-white">
-                Product Designer &#8226; B2B SaaS &amp; enterprise
-              </p>
-            </div>
-            <div className="about-hero-copy-list space-y-4">
-              <p className="about-hero-copy about-hero-copy-primary">
-                I'm Roushan Kumar, a product designer based in Ahmedabad with 6+ years of experience in B2B and SaaS. I translate user research into meaningful design decisions, structuring information and crafting intuitive interfaces that make complex workflows simple, seamless, and easy to navigate.
-              </p>
-              <p className="about-hero-copy about-hero-copy-secondary">
-                Beyond interfaces, I'm exploring how conversations can shape more intuitive digital experiences.
-              </p>
-            </div>
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <a
-                href={DESIGNER_INFO.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Visit Roushan Kumar's LinkedIn profile"
-                className="retro-button inline-flex items-center gap-2 px-4 sm:px-6 py-4 text-sm"
-              >
-                <svg className="h-4 w-4 fill-[#0a66c2]" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM3.555 20.452h3.564V9H3.555v11.452Z" />
-                </svg>
-                <span>LinkedIn</span>
-                <ArrowUpRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
-              </a>
-            </div>
+        {/* Hero Bio Section */}
+        <section className="about-hero-scroll-track pt-0 pb-0 md:pt-0 md:pb-0 max-w-6xl mx-auto px-4 sm:px-6 xl:px-8 relative">
+          <div className="retro-window-titlebar">
+            <span>PROFILE.TXT</span>
+            <WindowControls />
           </div>
-          <ScrollTvPortrait trackRef={tvTrackRef} />
-        </div>
+
+          <div className="about-hero-layout relative grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
+            {/* Left Text Column */}
+            <div className="about-hero-copy-content space-y-4 md:col-span-7">
+              <div className="space-y-3">
+                <h1 className="text-[clamp(3rem,7vw,6.25rem)] font-extrabold tracking-[-0.06em] text-slate-950 leading-[1.02]">
+                  I design clear workflows for complex products.
+                </h1>
+                <p className="inline-block border-2 border-black bg-[#000080] px-3 py-2 text-base sm:text-xl font-bold text-white">
+                  Product Designer &#8226; B2B SaaS &amp; enterprise
+                </p>
+              </div>
+              <div className="about-hero-copy-list space-y-4">
+                <p className="about-hero-copy about-hero-copy-primary">
+                  I'm Roushan Kumar, a product designer based in Ahmedabad with 6+ years of experience in B2B and SaaS. I translate user research into meaningful design decisions, structuring information and crafting intuitive interfaces that make complex workflows simple, seamless, and easy to navigate.
+                </p>
+                <p className="about-hero-copy about-hero-copy-secondary">
+                  Beyond interfaces, I'm exploring how conversations can shape more intuitive digital experiences.
+                </p>
+              </div>
+              <div className="pt-2 flex flex-wrap items-center gap-4">
+                <a
+                  href={DESIGNER_INFO.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Visit Roushan Kumar's LinkedIn profile"
+                  className="retro-button inline-flex items-center gap-2 px-4 sm:px-6 py-4 text-sm"
+                >
+                  <svg className="h-4 w-4 fill-[#0a66c2]" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM3.555 20.452h3.564V9H3.555v11.452Z" />
+                  </svg>
+                  <span>LinkedIn</span>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right ID Card */}
+            <Lanyard
+              frontImage={cardPhotoBW}
+              backImage={lineImage}
+              orientation="portrait"
+              finish="glossy"
+              size={isMobile ? 0.5 : 0.7}
+              anchor="right"
+              strapLength={isMobile ? 0.85 : 0.6}
+              interactive
+              intro
+              className="order-first md:order-last md:col-span-5"
+              style={{
+                height: isMobile ? 360 : 560,
+                maxWidth: isMobile ? '340px' : '360px',
+              }}
+            />
+          </div>
       </section>
 
       {/* Stats Ribbon */}
