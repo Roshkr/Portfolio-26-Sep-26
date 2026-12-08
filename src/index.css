@@ -921,8 +921,15 @@ button:not(.retro-contact-window > button):active {
 .about-page {
   display: flex;
   flex-direction: column;
-  gap: var(--dp-spacing-section-gap);
-  padding-block: var(--dp-space-4) var(--dp-spacing-section-gap);
+  gap: var(--dp-space-6);
+  padding-block: var(--dp-space-6);
+}
+
+@media (min-width: 768px) {
+  .about-page {
+    gap: var(--dp-spacing-section-gap);
+    padding-block: var(--dp-spacing-section-gap);
+  }
 }
 
 .about-page > section {
@@ -949,10 +956,59 @@ button:not(.retro-contact-window > button):active {
 }
 
 .about-page > section:first-child > div:nth-child(2) {
-  padding: var(--dp-spacing-card-inset);
+  padding: var(--dp-spacing-section-inset) var(--dp-space-4) !important;
+  background: var(--dp-color-highlight);
+}
+
+@media (min-width: 640px) {
+  .about-page > section:first-child > div:nth-child(2) {
+    padding-inline: var(--dp-space-6) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .about-page > section:first-child > div:nth-child(2) {
+    padding-block: var(--dp-space-16) !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .about-page > section:first-child > div:nth-child(2) {
+    padding-inline: var(--dp-space-8) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .about-page > .about-hero-scroll-track > .retro-window-titlebar {
+    position: sticky;
+    z-index: 30;
+    top: 0;
+  }
+
+  .about-page > section:first-child > div:nth-child(2) {
+    padding-top: 0 !important;
+    padding-bottom: var(--dp-space-16) !important;
+  }
+
+  .about-hero-flow > .about-hero-lanyard {
+    position: sticky;
+    z-index: 10;
+    top: var(--dp-space-8);
+    float: right;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: var(--dp-space-6);
+  }
+}
+
+@media (max-width: 767px) {
+  .about-page > section:first-child > div:nth-child(2) {
+    padding-top: 0 !important;
+  }
 }
 
 .about-page > .about-hero-scroll-track {
+  max-width: 72rem;
   margin-bottom: 0;
 }
 
@@ -960,51 +1016,8 @@ button:not(.retro-contact-window > button):active {
   margin-top: 0;
 }
 
-.about-hero-layout .retro-hero-tv-stack {
-  position: -webkit-sticky;
-  position: sticky;
-  top: var(--dp-space-24);
-  z-index: 7;
-  align-self: start;
-}
-
 .about-hero-layout {
   overflow: visible;
-}
-
-@media (max-width: 1023px) {
-  .about-page > .about-hero-scroll-track,
-  .about-hero-layout {
-    overflow: visible;
-  }
-
-  .about-hero-layout .retro-hero-tv-stack {
-    position: -webkit-sticky;
-    position: sticky;
-    top: var(--dp-space-16);
-    z-index: 20;
-    width: min(100%, 460px);
-    justify-self: center;
-  }
-
-  .about-hero-layout .retro-hero-tv-stack::before {
-    position: absolute;
-    z-index: -1;
-    inset: calc(-1 * var(--dp-space-2));
-    content: '';
-    background: rgb(212 212 212 / 96%);
-    backdrop-filter: blur(var(--dp-space-2));
-    pointer-events: none;
-  }
-
-  /* This runway lets the complete image sequence scrub while the TV is pinned. */
-  .about-hero-layout::after {
-    display: block;
-    grid-column: 1;
-    height: 75svh;
-    content: '';
-    pointer-events: none;
-  }
 }
 
 .about-page > section:nth-child(2) > div:nth-child(2) {
@@ -1111,11 +1124,6 @@ button:not(.retro-contact-window > button):active {
 
 .about-personal-card-teamwork > span {
   color: #ffff00;
-}
-
-.about-page > section:first-child > div:nth-child(2) > div:first-child {
-  padding: var(--dp-space-2);
-  background: var(--dp-color-highlight);
 }
 
 .about-hero-copy-content {
@@ -1745,25 +1753,6 @@ button:not(.retro-contact-window > button):active {
     flex: 1 1 auto;
   }
 
-  .about-hero-layout .retro-hero-tv-stack {
-    width: min(100%, 460px);
-    position: relative;
-    top: auto;
-    z-index: 1;
-    align-self: start;
-    justify-self: center;
-    gap: var(--dp-space-2);
-  }
-
-  .about-hero-layout .retro-hero-tv-stack::before,
-  .about-hero-layout::after {
-    display: none;
-  }
-
-  .about-hero-layout .retro-hero-tv {
-    aspect-ratio: 1.08;
-  }
-
   .about-hero-layout .about-hero-copy-content {
     position: static;
   }
@@ -1843,10 +1832,6 @@ button:not(.retro-contact-window > button):active {
 
   .about-personal-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .about-page > section:first-child > div:nth-child(2) > div:first-child {
-    padding: var(--dp-space-1);
   }
 
   .about-page .about-stack-card {
@@ -1950,7 +1935,7 @@ button:not(.retro-contact-window > button):active {
 
 @media (max-width: 639px) {
   .about-page {
-    padding-top: var(--dp-space-2);
+    padding-top: var(--dp-space-6);
   }
 
   .about-page > .about-hero-scroll-track {
