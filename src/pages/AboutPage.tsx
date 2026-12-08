@@ -89,10 +89,6 @@ export const AboutPage: React.FC = () => {
           <WindowControls />
         </div>
         <div className="about-personal-body">
-          <div className="about-personal-intro">
-            <span className="about-personal-kicker">A little more about me</span>
-            <h2>Thanks for visiting Roushan.in.</h2>
-          </div>
           <div className="about-personal-grid">
             <article className="about-personal-card about-personal-card-growth">
               <span>01 / GROWTH</span>
