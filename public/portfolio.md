@@ -1,11 +1,11 @@
-# Roushan Kumar - Product Designer
+# Roushan Kumar - UI UX Designer
 
 **Official portfolio:** https://www.roushan.in/
 
 **Location:** Ahmedabad, India  
-**Positioning:** Product Designer focused on B2B/SaaS workflows and design systems. I work on complex enterprise tasks and make them easier to follow.
+**Positioning:** UI UX Designer focused on B2B/SaaS workflows and design systems. I work on complex enterprise tasks and make them easier to follow.
 **Focus Areas:** SaaS, B2B, Fintech, Enterprise Workflows, Mobile Experiences  
-**Role:** UX/UI and Product Designer
+**Role:** UI UX Designer
 **Product:** Roushani is the name of my mobile-first invoicing product.
 **Experience:** 6+ years designing digital products, including work across 20+ enterprise and SaaS products.
 **Email:** roushan.ux@gmail.com  
@@ -18,7 +18,7 @@
 
 ## About
 
-I am a Product Designer based in Ahmedabad, India. I work on B2B/SaaS products, enterprise workflows, mobile experiences, and design systems. I use research, information architecture, and interface design to make complex tasks easier to follow.
+I am a UI UX Designer based in Ahmedabad, India. I work on B2B/SaaS products, enterprise workflows, mobile experiences, and design systems. I use research, information architecture, and interface design to make complex tasks easier to follow.
 
 ### What I do
 

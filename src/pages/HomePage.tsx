@@ -13,11 +13,11 @@ const headlineWords = `${DESIGNER_INFO.headlineHero} ${DESIGNER_INFO.headlineHig
   .replace(/\s+/g, ' ')
   .split(' ');
 const heroHeadlineLines = [
-  headlineWords.slice(0, 2).join(' '),
-  headlineWords.slice(2, 5).join(' '),
-  headlineWords.slice(5, 6).join(' '),
-  headlineWords.slice(6, 8).join(' '),
-  headlineWords.slice(8).join(' '),
+  headlineWords.slice(0, 3).join(' '),
+  headlineWords.slice(3, 6).join(' '),
+  headlineWords.slice(6, 7).join(' '),
+  headlineWords.slice(7, 9).join(' '),
+  headlineWords.slice(9).join(' '),
 ];
 export const HomePage = ({ caseStudies, onSelectCaseStudy }: HomePageProps) => {
   const leadCaseStudyIds = ['roushani', 'umbrella', 'design-system-icons'];

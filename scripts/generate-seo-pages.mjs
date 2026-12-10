@@ -23,12 +23,12 @@ const person = {
   name: 'Roushan Kumar',
   '@id': `${siteUrl}/#person`,
   url: `${siteUrl}/`,
-  jobTitle: 'UX/UI Designer and Product Designer',
+  jobTitle: 'UI UX Designer',
   description: 'UX/UI designer in Ahmedabad, India, with 6+ years designing B2B SaaS, fintech, enterprise workflows, and mobile products.',
   image: `${siteUrl}/social-preview.png`,
   hasOccupation: {
     '@type': 'Occupation',
-    name: 'Product Designer',
+    name: 'UI UX Designer',
     skills: 'B2B SaaS, Fintech, Enterprise Workflows, Design Systems, UX/UI Design',
     experienceRequirements: '6+ years of professional experience',
   },
@@ -77,10 +77,10 @@ const pages = [
   {
     path: '/about',
     title: 'About Roushan Kumar | UX/UI Designer in Ahmedabad',
-    description: 'Meet Roushan Kumar, a UX/UI and product designer in Ahmedabad, India, working across B2B SaaS, fintech, enterprise workflows, and mobile UX.',
+    description: 'Meet Roushan Kumar, a UI UX designer in Ahmedabad, India, working across B2B SaaS, fintech, enterprise workflows, and mobile UX.',
     heading: 'About Roushan Kumar',
     paragraphs: [
-      'Roushan Kumar is a UX/UI and product designer based in Ahmedabad, India. He designs B2B SaaS, fintech, enterprise workflows, and mobile experiences.',
+      'Roushan Kumar is a UI UX designer based in Ahmedabad, India. He designs B2B SaaS, fintech, enterprise workflows, and mobile experiences.',
       'Roushani is a mobile-first invoicing product he designed for service businesses.',
       'His work includes user research, information architecture, interface design, and design systems. He is open to product design roles and freelance projects.',
     ],
@@ -92,7 +92,7 @@ const pages = [
     description: 'A mobile-first B2B invoicing UX case study: how Roushan designed a simpler way for service businesses to create branded invoices and reuse client details.',
     heading: 'Roushani: mobile-first invoicing for service businesses',
     summary: {
-      role: 'Product Designer; owned product design and first MVP implementation.',
+      role: 'UI UX Designer; owned product design and first MVP implementation.',
       industry: 'B2B SaaS / invoicing for service businesses',
       problem: 'Invoice creation relied on repeated manual entry and took about 18 minutes.',
       solution: 'Designed a mobile-first invoicing flow with reusable client and service details, live calculations, branded invoices, and PDF export.',
@@ -200,7 +200,7 @@ const pages = [
     description: 'Product design for HR, attendance, and project management workflows used by distributed teams.',
     heading: 'Maxlence: connected HR and project workflows',
     summary: {
-      role: 'Product Designer, collaborating with the development team.',
+      role: 'UI UX Designer, collaborating with the development team.',
       industry: 'HR and project management SaaS',
       problem: 'Distributed teams needed connected HR, attendance, project tracking, and client delivery workflows.',
       solution: 'Mapped team workflows and designed onboarding, dashboard screens, and reusable Figma components.',
@@ -227,7 +227,7 @@ const pages = [
     description: 'A salon booking concept with service details, appointment availability, and tools for salon owners.',
     heading: 'Naie: salon appointments with less uncertainty',
     summary: {
-      role: 'Product Designer',
+      role: 'UI UX Designer',
       industry: 'Salon discovery, booking, and operations',
       problem: 'Customers relied on calls and messages to check availability while salon teams managed appointments manually.',
       solution: 'Designed a mobile booking and salon operations experience with clearer service and availability details.',

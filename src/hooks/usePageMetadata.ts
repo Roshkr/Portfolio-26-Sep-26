@@ -37,8 +37,8 @@ export const usePageMetadata = (route: PortfolioRoute) => {
     const description = route.page === 'case-study'
       ? studyMetadata[route.caseStudy.id]?.description ?? route.caseStudy.subtitle
       : route.page === 'about'
-        ? 'Roushan Kumar is a UX/UI and product designer in Ahmedabad, India, working across B2B SaaS, fintech, and enterprise workflows.'
-        : 'Roushan Kumar is a UX/UI and product designer in Ahmedabad, India, focused on B2B SaaS, fintech, enterprise workflows, and mobile products.';
+        ? 'Roushan Kumar is a UI UX designer in Ahmedabad, India, working across B2B SaaS, fintech, and enterprise workflows.'
+        : 'Roushan Kumar is a UI UX designer in Ahmedabad, India, focused on B2B SaaS, fintech, enterprise workflows, and mobile products.';
 
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', description);
@@ -77,7 +77,7 @@ export const usePageMetadata = (route: PortfolioRoute) => {
           name: 'Roushan Kumar',
           '@id': 'https://www.roushan.in/#person',
           url: 'https://www.roushan.in/',
-          jobTitle: 'UX/UI Designer and Product Designer',
+          jobTitle: 'UI UX Designer',
           description: route.page === 'home'
             ? 'UX/UI designer in Ahmedabad, India, with 6+ years designing B2B SaaS, fintech, enterprise workflows, and mobile products.'
             : description,

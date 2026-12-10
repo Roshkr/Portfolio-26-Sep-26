@@ -42,7 +42,7 @@ export default function App({ initialPath }: { initialPath?: string } = {}) {
     ? `${route.caseStudy.title} | Roushan Kumar`
     : route.page === 'about'
       ? 'About | Roushan Kumar'
-      : 'Roushan Kumar | UX/UI & Product Designer in Ahmedabad';
+      : 'Roushan Kumar | UI UX Designer in Ahmedabad';
   const routePath = route.page === 'home'
     ? '/'
     : route.page === 'about'

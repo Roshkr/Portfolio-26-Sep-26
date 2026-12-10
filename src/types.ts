@@ -102,6 +102,7 @@ export interface EducationItem {
   degree: string;
   details?: string;
   logoUrl?: string;
+  mobileLogoUrl?: string;
   websiteUrl?: string;
 }
 

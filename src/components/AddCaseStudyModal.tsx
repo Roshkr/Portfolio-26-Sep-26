@@ -39,7 +39,7 @@ export const AddCaseStudyModal: React.FC<AddCaseStudyModalProps> = ({
       overview:
         overview.trim() ||
         'Describe the user problem, the design work, and the result.',
-      role: role.trim() || 'Lead Product Designer',
+      role: role.trim() || 'Lead UI UX Designer',
       team: '1 Lead Designer, 2 Engineers, 1 PM',
       timeline: '12 weeks',
       beforeScreen: onboardingBeforeScreen,

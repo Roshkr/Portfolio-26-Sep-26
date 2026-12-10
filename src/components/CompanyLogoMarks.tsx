@@ -5,36 +5,52 @@ import { EXPERIENCES } from '../data/portfolioData';
 interface CompanyLogoProps {
   company: string;
   logoUrl?: string;
+  mobileLogoUrl?: string;
   websiteUrl?: string;
   className?: string;
   fitMode?: 'cover' | 'contain';
+  mobileFlush?: boolean;
 }
 
 export const CompanyLogoMark: React.FC<CompanyLogoProps> = ({
   company,
   logoUrl,
+  mobileLogoUrl,
   websiteUrl,
   className = 'w-full h-48 sm:h-52',
   fitMode,
+  mobileFlush = false,
 }) => {
   const [hasError, setHasError] = useState(false);
 
   // By default, full photos use 'cover', whereas explicit vector logos or webp/svg look best with contain if needed
   const isSvgOrWebp = logoUrl?.endsWith('.svg') || logoUrl?.endsWith('.webp') || logoUrl?.includes('logo');
   const resolvedFit = fitMode || (isSvgOrWebp ? 'contain' : 'cover');
+  const containPaddingClass = mobileFlush || mobileLogoUrl ? 'p-0 sm:p-4' : 'p-3 sm:p-4';
+
+  const imgElement = logoUrl && !hasError ? (
+    <img
+      src={logoUrl}
+      alt={`${company} logo`}
+      className={`w-full h-full transition-transform duration-300 group-hover:scale-105 ${resolvedFit === 'contain' ? 'object-contain' : 'object-cover'}`}
+      onError={() => setHasError(true)}
+      loading="lazy"
+    />
+  ) : null;
 
   const content = (
     <div
-      className={`${className} rounded-xl sm:rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xs flex items-center justify-center shrink-0 transition-all duration-300 group-hover:shadow-md group-hover:border-slate-300 relative ${resolvedFit === 'contain' ? 'p-3 sm:p-4' : ''}`}
+      className={`${className} rounded-xl sm:rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xs flex items-center justify-center shrink-0 transition-all duration-300 group-hover:shadow-md group-hover:border-slate-300 relative ${resolvedFit === 'contain' ? containPaddingClass : ''}`}
     >
-      {logoUrl && !hasError ? (
-        <img
-          src={logoUrl}
-          alt={`${company} logo`}
-          className={`w-full h-full transition-transform duration-300 group-hover:scale-105 ${resolvedFit === 'contain' ? 'object-contain' : 'object-cover'}`}
-          onError={() => setHasError(true)}
-          loading="lazy"
-        />
+      {imgElement ? (
+        mobileLogoUrl ? (
+          <picture className="w-full h-full flex items-center justify-center">
+            <source media="(max-width: 639px)" srcSet={mobileLogoUrl} />
+            {imgElement}
+          </picture>
+        ) : (
+          imgElement
+        )
       ) : (
         <div className="w-full h-full bg-slate-900 text-white font-bold flex items-center justify-center rounded-xl text-base shadow-xs">
           {company.slice(0, 3).toUpperCase()}

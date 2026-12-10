@@ -1,6 +1,6 @@
-# Roushan Kumar — Product Designer & UI/UX Designer
+# Roushan Kumar — UI UX Designer
 
-> Official portfolio of Roushan Kumar, a Product Designer and UI/UX Designer based in Ahmedabad, India, with 6+ years of experience across B2B SaaS, fintech, enterprise workflows, and design systems.
+> Official portfolio of Roushan Kumar, a UI UX Designer based in Ahmedabad, India, with 6+ years of experience across B2B SaaS, fintech, enterprise workflows, and design systems.
 
 ## Profile
 
@@ -22,7 +22,7 @@ Roushan Kumar translates user research into meaningful product decisions, struct
 ### Roushani — mobile-first invoicing for service businesses
 
 - URL: https://www.roushan.in/case-studies/roushani
-- Role: Product Designer; owned product design and first MVP implementation.
+- Role: UI UX Designer; owned product design and first MVP implementation.
 - Industry: B2B SaaS invoicing for service businesses.
 - Problem: Invoice creation relied on repeated manual entry and took about 18 minutes.
 - Solution: Mobile-first invoicing with reusable client and service details, live calculations, branded invoices, and PDF export.
@@ -58,7 +58,7 @@ Roushan Kumar translates user research into meaningful product decisions, struct
 ### Maxlence — HR and project management SaaS
 
 - URL: https://www.roushan.in/case-studies/maxlence
-- Role: Product Designer, collaborating with the development team.
+- Role: UI UX Designer, collaborating with the development team.
 - Industry: HR and project management SaaS.
 - Problem: Distributed teams needed connected HR, attendance, project tracking, and client delivery workflows.
 - Solution: Mapped team workflows and designed onboarding, dashboard screens, and reusable Figma components.
@@ -67,7 +67,7 @@ Roushan Kumar translates user research into meaningful product decisions, struct
 ### Naie — salon discovery and booking
 
 - URL: https://www.roushan.in/case-studies/naie
-- Role: Product Designer.
+- Role: UI UX Designer.
 - Industry: Salon discovery, booking, and operations.
 - Problem: Customers relied on calls and messages to check availability while salon teams managed appointments manually.
 - Solution: Designed a mobile booking and salon operations experience with clearer service and availability details.

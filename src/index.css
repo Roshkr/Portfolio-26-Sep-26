@@ -933,6 +933,8 @@ button:not(.retro-contact-window > button):active {
 }
 
 .about-page > section {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: none;
   margin-block: 0;
@@ -947,6 +949,8 @@ button:not(.retro-contact-window > button):active {
 }
 
 .about-page > section > .retro-window-titlebar {
+  position: relative;
+  z-index: 30;
   margin: 0;
 }
 
@@ -976,6 +980,11 @@ button:not(.retro-contact-window > button):active {
   .about-page > section:first-child > div:nth-child(2) {
     padding-inline: var(--dp-space-8) !important;
   }
+}
+
+.about-hero-flow > .about-hero-lanyard {
+  position: relative;
+  z-index: 10;
 }
 
 @media (min-width: 768px) {
@@ -1008,8 +1017,14 @@ button:not(.retro-contact-window > button):active {
 }
 
 .about-page > .about-hero-scroll-track {
+  z-index: 25;
   max-width: 72rem;
   margin-bottom: 0;
+}
+
+.about-page > .about-hero-scroll-track:has(.lanyard-above),
+.about-hero-flow > .about-hero-lanyard.lanyard-above {
+  z-index: 50;
 }
 
 .about-page > .about-quick-facts-section {
@@ -1521,8 +1536,8 @@ button:not(.retro-contact-window > button):active {
 }
 
 #root .portfolio-protected [role="dialog"].retro-chat-modal {
-  background: var(--dp-color-surface) !important;
-  background-color: var(--dp-color-surface) !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
 }
 
 #root .portfolio-protected .retro-chat-modal textarea {
@@ -2066,6 +2081,17 @@ button:not(.retro-contact-window > button):active {
     justify-content: flex-start;
     align-items: flex-start;
   }
+}
+
+@media (max-width: 767px) {
+  .portfolio-protected main .about-hero-copy-content > div:first-child > h1 {
+    text-align: center;
+  }
+}
+
+.portfolio-protected main .about-quick-facts-section > div:nth-child(2),
+.portfolio-protected main .about-quick-facts-section > div:nth-child(2) :is(div, span, p) {
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,6 +12,17 @@ import Lanyard from '../components/Lanyard';
 import cardPhotoBW from '../assets/images/Card Photo BW.jpg';
 import lineImage from '../assets/images/Line image.jpg';
 
+const WORKED_WITH_LOGOS = [
+  ...EXPERIENCES.map((exp) => ({
+    name: exp.company,
+    logoUrl: exp.logoUrl,
+  })),
+  {
+    name: 'Indus Design School',
+    logoUrl: '/indus-design-school-logo.png',
+  },
+];
+
 export const AboutPage: React.FC = () => {
   const [viewportWidth, setViewportWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 0);
   const isPhoneLayout = viewportWidth < 768;
@@ -38,6 +49,9 @@ export const AboutPage: React.FC = () => {
               <Lanyard
                 frontImage={cardPhotoBW}
                 backImage={lineImage}
+                backVideo="/line-profile-picture.mp4"
+                backImageFit="contain"
+                frontLogos={WORKED_WITH_LOGOS}
                 orientation="portrait"
                 finish="glossy"
                 size={isCompactLayout ? 0.5 : 0.7}
@@ -45,6 +59,7 @@ export const AboutPage: React.FC = () => {
                 strapLength={isCompactLayout ? 0.85 : 0.6}
                 interactive
                 intro
+                freeDrag
                 className="about-hero-lanyard mb-4 md:mb-0"
                 style={{
                   height: isCompactLayout ? 360 : 560,
@@ -55,22 +70,22 @@ export const AboutPage: React.FC = () => {
               {/* Text flows beside the card, then fills the full width below it. */}
               <div className="about-hero-copy-content space-y-4 md:pt-12 lg:pt-16">
                 <div className="space-y-3">
-                  <h1 className="text-balance text-[clamp(3rem,7vw,6.25rem)] font-extrabold tracking-[-0.06em] text-slate-950 leading-[1.02]">
+                  <h1 className="text-center md:text-left text-balance text-[clamp(3rem,7vw,6.25rem)] font-extrabold tracking-[-0.06em] text-slate-950 leading-[1.02]">
                     I design clear workflows for complex products.
                   </h1>
-                  <p className="inline-block border-2 border-black bg-[#000080] px-3 py-2 text-base sm:text-xl font-bold text-white">
-                    Product Designer &#8226; B2B SaaS &amp; enterprise
+                  <p className="flow-root border-2 border-black bg-[#000080] px-3 py-2 text-base sm:text-xl font-bold text-white">
+                    UI UX Designer &#8226; B2B SaaS &amp; enterprise
                   </p>
                 </div>
                 <div className="about-hero-copy-list space-y-4">
                   <p className="about-hero-copy about-hero-copy-primary">
-                    I'm Roushan Kumar, a product designer based in Ahmedabad with 6+ years of experience in B2B and SaaS. I translate user research into meaningful design decisions, structuring information and crafting intuitive interfaces that make complex workflows simple, seamless, and easy to navigate.
+                    I'm Roushan Kumar, a UI UX designer based in Ahmedabad with 6+ years of experience in B2B and SaaS. I translate user research into meaningful design decisions, structuring information and crafting intuitive interfaces that make complex workflows simple, seamless, and easy to navigate.
                   </p>
                   <p className="about-hero-copy about-hero-copy-secondary">
                     Beyond interfaces, I'm exploring how conversations can shape more intuitive digital experiences.
                   </p>
                 </div>
-                <div className="pt-2 flex flex-wrap items-center gap-4">
+                <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-4">
                   <a
                     href={DESIGNER_INFO.socials.linkedin}
                     target="_blank"
@@ -98,9 +113,9 @@ export const AboutPage: React.FC = () => {
           <WindowControls />
         </div>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 xl:px-8">
-          <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3 sm:gap-6 sm:text-left">
+          <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3 sm:gap-6">
             {DESIGNER_INFO.stats.map((stat, idx) => (
-              <div key={idx} className="space-y-1 sm:pl-4 sm:border-l border-slate-200 first:border-0 first:pl-0">
+              <div key={idx} className="flex flex-col items-center space-y-1 sm:border-l sm:px-4 border-slate-200 first:border-0">
                 <span className="text-4xl md:text-5xl font-light text-slate-950 tracking-tight">
                   {stat.value}
                 </span>
@@ -317,7 +332,9 @@ export const AboutPage: React.FC = () => {
                     <CompanyLogoMark
                       company={edu.institution}
                       logoUrl={edu.logoUrl}
+                      mobileLogoUrl={edu.mobileLogoUrl}
                       websiteUrl={edu.websiteUrl}
+                      mobileFlush
                       className="w-full h-full"
                     />
                   </div>

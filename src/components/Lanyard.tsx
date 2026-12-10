@@ -5,9 +5,16 @@ import * as THREE from 'three';
 
 import './Lanyard.css';
 
+export interface LanyardLogoItem {
+  name: string;
+  logoUrl?: string;
+}
+
 interface LanyardProps {
   frontImage?: string;
   backImage?: string;
+  backVideo?: string;
+  frontLogos?: LanyardLogoItem[];
   imageFit?: 'cover' | 'contain';
   backImageFit?: 'cover' | 'contain';
   cardColor?: string;
@@ -27,6 +34,7 @@ interface LanyardProps {
   breeze?: number;
   interactive?: boolean;
   intro?: boolean;
+  freeDrag?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -442,11 +450,20 @@ const buildWeaveTexture = () => {
   return texture;
 };
 
-const drawFitted = (ctx: CanvasRenderingContext2D, image: HTMLImageElement, width: number, height: number, fit: 'cover' | 'contain') => {
-  const scale = (fit === 'contain' ? Math.min : Math.max)(width / image.width, height / image.height);
-  const w = image.width * scale;
-  const h = image.height * scale;
-  ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
+const drawMediaFitted = (
+  ctx: CanvasRenderingContext2D,
+  media: CanvasImageSource,
+  mediaWidth: number,
+  mediaHeight: number,
+  width: number,
+  height: number,
+  fit: 'cover' | 'contain',
+) => {
+  if (mediaWidth <= 0 || mediaHeight <= 0) return;
+  const scale = (fit === 'contain' ? Math.min : Math.max)(width / mediaWidth, height / mediaHeight);
+  const w = mediaWidth * scale;
+  const h = mediaHeight * scale;
+  ctx.drawImage(media, (width - w) / 2, (height - h) / 2, w, h);
 };
 
 const paintFace = (canvas: HTMLCanvasElement, image: HTMLImageElement | null, color: string | undefined, fit: 'cover' | 'contain') => {
@@ -454,7 +471,206 @@ const paintFace = (canvas: HTMLCanvasElement, image: HTMLImageElement | null, co
   if (!ctx) return;
   ctx.fillStyle = toCss(parseColor(color, [1, 1, 1]));
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
+  if (image) drawMediaFitted(ctx, image, image.width, image.height, canvas.width, canvas.height, fit);
+};
+
+const paintVideoFace = (canvas: HTMLCanvasElement, video: HTMLVideoElement, color: string | undefined, fit: 'cover' | 'contain') => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.fillStyle = toCss(parseColor(color, [1, 1, 1]));
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawMediaFitted(ctx, video, video.videoWidth, video.videoHeight, canvas.width, canvas.height, fit);
+};
+
+const drawRoundedRectPath = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) => {
+  ctx.beginPath();
+  traceRoundedRect(ctx, x, y, width, height, radius);
+  ctx.closePath();
+};
+
+const getFrontCarouselMetrics = (width: number, height: number) => {
+  const padX = Math.round(width * 0.048);
+  const bottomGap = Math.round(height * 0.034);
+  const stripW = width - padX * 2;
+  const stripH = Math.round(height * 0.155);
+  const stripX = padX;
+  const stripY = height - bottomGap - stripH;
+  const stripRadius = Math.round(width * 0.024);
+  const viewportPadX = Math.round(width * 0.018);
+  const viewportPadY = Math.round(stripH * 0.1);
+  const viewportX = stripX + viewportPadX;
+  const viewportY = stripY + viewportPadY;
+  const viewportW = stripW - viewportPadX * 2;
+  const viewportH = stripH - viewportPadY * 2;
+  const tileH = viewportH;
+  const tileW = Math.round(tileH * 0.84);
+  const tileGap = Math.round(tileW * 0.16);
+  const stride = tileW + tileGap;
+  return {
+    stripX,
+    stripY,
+    stripW,
+    stripH,
+    stripRadius,
+    viewportX,
+    viewportY,
+    viewportW,
+    viewportH,
+    tileW,
+    tileH,
+    tileGap,
+    stride,
+  };
+};
+
+const paintCarouselTrack = (
+  trackCanvas: HTMLCanvasElement,
+  logos: LanyardLogoItem[],
+  loadedImages: Array<HTMLImageElement | null>,
+  tileW: number,
+  tileH: number,
+  stride: number,
+): number => {
+  if (!logos.length) return 0;
+  const loopWidth = logos.length * stride;
+  trackCanvas.width = loopWidth;
+  trackCanvas.height = tileH;
+  const ctx = trackCanvas.getContext('2d');
+  if (!ctx) return 0;
+  ctx.clearRect(0, 0, loopWidth, tileH);
+
+  const tileRadius = Math.round(tileW * 0.12);
+  const inset = 2;
+
+  logos.forEach((item, index) => {
+    const x = index * stride;
+    const y = 0;
+    const img = loadedImages[index] ?? null;
+
+    ctx.save();
+    drawRoundedRectPath(ctx, x + inset, y + inset, tileW - inset * 2, tileH - inset * 2, tileRadius);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.clip();
+
+    if (img && img.width > 0 && img.height > 0) {
+      const imgAspect = img.width / img.height;
+      const innerW = tileW - inset * 2;
+      const innerH = tileH - inset * 2;
+      const drawX = x + inset;
+      const drawY = y + inset;
+
+      if (imgAspect <= 1.15) {
+        const scale = Math.max(innerW / img.width, innerH / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, drawX + (innerW - w) / 2, drawY + (innerH - h) / 2, w, h);
+      } else {
+        const pad = Math.round(innerW * 0.08);
+        const availW = innerW - pad * 2;
+        const availH = innerH - pad * 2;
+        const scale = Math.min(availW / img.width, availH / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, drawX + (innerW - w) / 2, drawY + (innerH - h) / 2, w, h);
+      }
+    } else {
+      ctx.fillStyle = '#eef0f3';
+      ctx.fillRect(x + inset, y + inset, tileW - inset * 2, tileH - inset * 2);
+      const initials = item.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('') || item.name.slice(0, 2).toUpperCase();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `700 ${Math.round(tileW * 0.28)}px "IBM Plex Sans", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initials, x + tileW / 2, y + tileH / 2);
+    }
+    ctx.restore();
+
+    ctx.save();
+    drawRoundedRectPath(ctx, x + inset, y + inset, tileW - inset * 2, tileH - inset * 2, tileRadius);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  return loopWidth;
+};
+
+const drawFrontFaceWithCarousel = (
+  frontCanvas: HTMLCanvasElement,
+  baseCanvas: HTMLCanvasElement,
+  trackCanvas: HTMLCanvasElement,
+  logos: LanyardLogoItem[] | undefined,
+  loopWidth: number,
+  scrollOffset: number,
+) => {
+  const ctx = frontCanvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
+  ctx.drawImage(baseCanvas, 0, 0);
+
+  if (!logos || logos.length === 0 || loopWidth <= 0) return;
+
+  const m = getFrontCarouselMetrics(frontCanvas.width, frontCanvas.height);
+
+  // Drop shadow behind strip
+  ctx.save();
+  drawRoundedRectPath(ctx, m.stripX + 4, m.stripY + 6, m.stripW, m.stripH, m.stripRadius);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+  ctx.fill();
+  ctx.restore();
+
+  // Strip container background
+  ctx.save();
+  drawRoundedRectPath(ctx, m.stripX, m.stripY, m.stripW, m.stripH, m.stripRadius);
+  ctx.clip();
+
+  ctx.fillStyle = '#eef0f3';
+  ctx.fillRect(m.stripX, m.stripY, m.stripW, m.stripH);
+
+  // Clipped scrolling carousel viewport
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(m.viewportX, m.viewportY, m.viewportW, m.viewportH);
+  ctx.clip();
+
+  const normalizedOffset = ((scrollOffset % loopWidth) + loopWidth) % loopWidth;
+  let drawX = m.viewportX - normalizedOffset;
+  while (drawX < m.viewportX + m.viewportW) {
+    ctx.drawImage(trackCanvas, drawX, m.viewportY);
+    drawX += loopWidth;
+  }
+
+  // Subtle horizontal edge fades into #eef0f3 surface
+  const fadeW = Math.round(m.viewportW * 0.035);
+  const leftFade = ctx.createLinearGradient(m.viewportX, 0, m.viewportX + fadeW, 0);
+  leftFade.addColorStop(0, '#eef0f3');
+  leftFade.addColorStop(1, 'rgba(238, 240, 243, 0)');
+  ctx.fillStyle = leftFade;
+  ctx.fillRect(m.viewportX, m.viewportY, fadeW, m.viewportH);
+
+  const rightFade = ctx.createLinearGradient(m.viewportX + m.viewportW - fadeW, 0, m.viewportX + m.viewportW, 0);
+  rightFade.addColorStop(0, 'rgba(238, 240, 243, 0)');
+  rightFade.addColorStop(1, '#eef0f3');
+  ctx.fillStyle = rightFade;
+  ctx.fillRect(m.viewportX + m.viewportW - fadeW, m.viewportY, fadeW, m.viewportH);
+  ctx.restore();
+
+  ctx.restore();
+
+  // Outer crisp border
+  ctx.save();
+  drawRoundedRectPath(ctx, m.stripX + 1.5, m.stripY + 1.5, m.stripW - 3, m.stripH - 3, m.stripRadius);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.restore();
 };
 
 const paintStrap = (canvas: HTMLCanvasElement, image: HTMLImageElement | null, color: string | undefined): number => {
@@ -732,7 +948,10 @@ const stepSimulation = (sim: SimNode, dt: number, physics: any, time: number) =>
 const Lanyard = ({
   frontImage,
   backImage,
+  backVideo,
+  frontLogos,
   imageFit = 'cover',
+  backImageFit = 'cover',
   cardColor = '#ffffff',
   orientation = 'portrait',
   finish = 'glossy',
@@ -750,6 +969,7 @@ const Lanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  freeDrag = false,
   className = '',
   style,
 }: LanyardProps) => {
@@ -760,7 +980,10 @@ const Lanyard = ({
   settingsRef.current = {
     frontImage,
     backImage,
+    backVideo,
+    frontLogos,
     imageFit: imageFit === 'contain' ? 'contain' : 'cover',
+    backImageFit: backImageFit === 'contain' ? 'contain' : 'cover',
     cardColor,
     orientation: orientation === 'landscape' ? 'landscape' : 'portrait',
     finish,
@@ -778,6 +1001,7 @@ const Lanyard = ({
     breeze,
     interactive,
     intro,
+    freeDrag,
   };
 
   useEffect(() => {
@@ -798,10 +1022,13 @@ const Lanyard = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1;
+    const stageEl = document.createElement('div');
+    stageEl.className = 'lanyard-stage';
     const canvas = renderer.domElement;
     canvas.className = 'lanyard-canvas';
     canvas.setAttribute('aria-hidden', 'true');
-    container.appendChild(canvas);
+    stageEl.appendChild(canvas);
+    container.appendChild(stageEl);
 
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
@@ -816,6 +1043,9 @@ const Lanyard = ({
 
     const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
     const images = { front: null as HTMLImageElement | null, back: null as HTMLImageElement | null, strap: null as HTMLImageElement | null };
+    let logoImages: Array<HTMLImageElement | null> = [];
+    const frontBaseCanvas = document.createElement('canvas');
+    const carouselTrackCanvas = document.createElement('canvas');
     const frontCanvas = document.createElement('canvas');
     const backCanvas = document.createElement('canvas');
     const strapCanvas = document.createElement('canvas');
@@ -896,6 +1126,8 @@ const Lanyard = ({
     const tuck = new THREE.Vector3();
     const curve = new THREE.CatmullRomCurve3(controls, false, 'centripetal');
     const view = { width: 1, height: 1 };
+    const stage = { width: 1, height: 1, offsetX: 0, offsetY: 0 };
+    let currentViewHeight = 1;
     let layout: { width: number; height: number; radius: number; slot: { width: number; height: number; y: number }; ringY: number; hangY: number } = cardLayout('portrait', 0.3);
     let applied: Record<string, string> = {};
     let strapScale = STRAP_WIDTH;
@@ -909,26 +1141,96 @@ const Lanyard = ({
     let hovering = false;
     let press: { x: number; y: number; time: number; point: THREE.Vector3 } | null = null;
     let imageToken = 0;
+    let logoImageToken = 0;
+    let backVideoToken = 0;
+    let backVideoEl: HTMLVideoElement | null = null;
+    let backVideoReady = false;
+    let backVideoFramePainted = false;
+    let lastBackVideoPaint = 0;
+    let carouselLoopWidth = 0;
+    let carouselOffset = 0;
+    let lastCarouselPaint = 0;
+    const CAROUSEL_SPEED_PX_PER_SEC = 68;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    const releaseBackVideo = () => {
+      if (!backVideoEl) return;
+      backVideoEl.pause();
+      backVideoEl.removeAttribute('src');
+      backVideoEl.load();
+      backVideoEl = null;
+      backVideoReady = false;
+      backVideoFramePainted = false;
+    };
+
+    const ensureBackVideoPlaying = () => {
+      if (reducedMotion || !visible || document.hidden || !backVideoEl) return;
+      if (backVideoEl.paused) backVideoEl.play().catch(() => {});
+    };
+
+    const rebuildCarouselTrack = () => {
+      const s = settingsRef.current;
+      const logos = s?.frontLogos;
+      if (!logos || logos.length === 0 || frontCanvas.width === 0 || frontCanvas.height === 0) {
+        carouselLoopWidth = 0;
+        return;
+      }
+      const m = getFrontCarouselMetrics(frontCanvas.width, frontCanvas.height);
+      carouselLoopWidth = paintCarouselTrack(
+        carouselTrackCanvas,
+        logos,
+        logoImages,
+        m.tileW,
+        m.tileH,
+        m.stride,
+      );
+    };
+
+    const repaintFrontCarousel = () => {
+      const s = settingsRef.current;
+      if (!s || frontCanvas.width === 0 || frontCanvas.height === 0) return;
+      drawFrontFaceWithCarousel(
+        frontCanvas,
+        frontBaseCanvas,
+        carouselTrackCanvas,
+        s.frontLogos,
+        carouselLoopWidth,
+        carouselOffset,
+      );
+      frontTexture.needsUpdate = true;
+    };
+
+    const repaintBackFace = () => {
+      const s = settingsRef.current;
+      if (!s || backCanvas.width === 0 || backCanvas.height === 0) return;
+      if (backVideoEl && backVideoReady && !reducedMotion && backVideoEl.videoWidth > 0 && backVideoEl.videoHeight > 0) {
+        paintVideoFace(backCanvas, backVideoEl, s.cardColor, s.backImageFit ?? 'cover');
+        backVideoFramePainted = true;
+      } else {
+        paintFace(backCanvas, images.back ?? images.front, s.cardColor, s.backImageFit ?? 'cover');
+      }
+      backTexture.needsUpdate = true;
+    };
 
     const paintFaces = () => {
       const s = settingsRef.current;
       if (!s) return;
-      const color = parseColor(s.cardColor, [1, 1, 1]);
       const width = FACE_WIDTH;
       const height = Math.round((FACE_WIDTH * layout.height) / layout.width);
       if (frontCanvas.width !== width || frontCanvas.height !== height) {
         frontCanvas.width = width;
         frontCanvas.height = height;
+        frontBaseCanvas.width = width;
+        frontBaseCanvas.height = height;
         backCanvas.width = width;
         backCanvas.height = height;
         frontTexture.dispose();
         backTexture.dispose();
       }
-      paintFace(frontCanvas, images.front, s.cardColor, s.imageFit);
-      paintFace(backCanvas, images.back ?? images.front, s.cardColor, s.backImageFit ?? 'cover');
-      frontTexture.needsUpdate = true;
-      backTexture.needsUpdate = true;
+      paintFace(frontBaseCanvas, images.front, s.cardColor, s.imageFit ?? 'cover');
+      rebuildCarouselTrack();
+      repaintFrontCarousel();
+      repaintBackFace();
       start();
     };
 
@@ -950,7 +1252,13 @@ const Lanyard = ({
       const minimumWidth = layout.width / 0.72;
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
+      currentViewHeight = viewHeight;
       camera.aspect = aspect;
+      if (s.freeDrag) {
+        camera.setViewOffset(view.width, view.height, -stage.offsetX, -stage.offsetY, stage.width, stage.height);
+      } else {
+        camera.clearViewOffset();
+      }
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
@@ -987,7 +1295,7 @@ const Lanyard = ({
         ring.position.set(0, layout.ringY, 0);
         applied.framingKey = '';
       }
-      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}`;
+      const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${s.freeDrag ? 1 : 0}|${view.width}|${view.height}|${stage.width}|${stage.height}|${stage.offsetX}|${stage.offsetY}`;
       if (framingKey !== applied.framingKey) {
         frameView();
         if (!placed) {
@@ -1014,7 +1322,53 @@ const Lanyard = ({
           repaintStrap();
         });
       }
-      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;
+      const logoKey = (s.frontLogos ?? []).map((item) => `${item.name}:${item.logoUrl ?? ''}`).join('|');
+      if (logoKey !== applied.logoKey) {
+        const token = ++logoImageToken;
+        const logos = s.frontLogos ?? [];
+        logoImages = logos.map(() => null);
+        rebuildCarouselTrack();
+        repaintFrontCarousel();
+        if (logos.length > 0) {
+          Promise.all(logos.map((item) => loadImage(imageCache, item.logoUrl))).then((loaded) => {
+            if (!alive || token !== logoImageToken) return;
+            logoImages = loaded;
+            rebuildCarouselTrack();
+            repaintFrontCarousel();
+          });
+        }
+      }
+      const backVideoKey = s.backVideo ?? '';
+      if (backVideoKey !== applied.backVideoKey) {
+        const token = ++backVideoToken;
+        releaseBackVideo();
+        if (backVideoKey && !reducedMotion) {
+          const video = document.createElement('video');
+          video.crossOrigin = 'anonymous';
+          video.loop = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = 'auto';
+          video.setAttribute('playsinline', '');
+          video.setAttribute('webkit-playsinline', '');
+          const handleReady = () => {
+            if (!alive || token !== backVideoToken) return;
+            backVideoReady = true;
+            repaintBackFace();
+            ensureBackVideoPlaying();
+            start();
+          };
+          video.addEventListener('loadeddata', handleReady, { once: true });
+          video.addEventListener('canplay', handleReady, { once: true });
+          backVideoEl = video;
+          video.src = backVideoKey;
+          video.load();
+          ensureBackVideoPlaying();
+        } else {
+          repaintBackFace();
+        }
+      }
+      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}|${s.backImageFit}`;
       if (faceKey !== applied.faceKey) paintFaces();
       if (s.strapColor !== applied.strapColor) repaintStrap();
 
@@ -1043,8 +1397,20 @@ const Lanyard = ({
         clampMesh.geometry = buildClampGeometry(strapScale);
       }
       canvas.style.touchAction = s.interactive ? 'pan-y' : 'auto';
+      if (s.freeDrag) {
+        stageEl.classList.add('lanyard-stage-bleed');
+        if (!sim.grab && !hovering) canvas.style.pointerEvents = 'none';
+      } else {
+        stageEl.classList.remove('lanyard-stage-bleed');
+        container.classList.remove('lanyard-above');
+        stageEl.style.left = '';
+        stageEl.style.top = '';
+        stageEl.style.width = '';
+        stageEl.style.height = '';
+        canvas.style.pointerEvents = '';
+      }
 
-      applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale: String(strapScale) };
+      applied = { layoutKey, framingKey, imageKey, logoKey, backVideoKey, faceKey, strapColor: s.strapColor, strapScale: String(strapScale) };
       start();
     };
 
@@ -1172,6 +1538,21 @@ const Lanyard = ({
       const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
       time += dt;
+      const backZ = scratch.a.set(0, 0, -1).applyQuaternion(sim.body.quaternion).z;
+      const isBackFacing = backZ > -0.25;
+      const hasCarousel = !reducedMotion && carouselLoopWidth > 0 && (settingsRef.current?.frontLogos?.length ?? 0) > 0;
+      if (hasCarousel) {
+        carouselOffset = (carouselOffset + dt * CAROUSEL_SPEED_PX_PER_SEC) % carouselLoopWidth;
+        if (now - lastCarouselPaint >= 24) {
+          lastCarouselPaint = now;
+          repaintFrontCarousel();
+        }
+      }
+      const hasBackVideo = !reducedMotion && Boolean(settingsRef.current?.backVideo) && backVideoReady && backVideoEl !== null;
+      if (hasBackVideo && (!backVideoFramePainted || (isBackFacing && now - lastBackVideoPaint >= 30))) {
+        lastBackVideoPaint = now;
+        repaintBackFace();
+      }
       const current = physics();
       stepSimulation(sim, dt, current, time);
       const body = sim.body;
@@ -1179,8 +1560,16 @@ const Lanyard = ({
         sim.grab = null;
         placeHanging(sim, layout, false);
       }
+      if (settingsRef.current?.freeDrag) {
+        const halfH = layout.height * 0.5;
+        const halfW = layout.width * 0.5;
+        const upY = scratch.b.set(0, 1, 0).applyQuaternion(body.quaternion).y;
+        const rightY = scratch.c.set(1, 0, 0).applyQuaternion(body.quaternion).y;
+        const cardTopY = body.position.y + Math.abs(upY) * halfH + Math.abs(rightY) * halfW;
+        container.classList.toggle('lanyard-above', cardTopY > currentViewHeight / 2 - 0.08);
+      }
       render();
-      const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
+      const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0 && !hasCarousel && !(hasBackVideo && isBackFacing);
       if (visible && !resting) raf = requestAnimationFrame(tick);
     };
 
@@ -1211,6 +1600,14 @@ const Lanyard = ({
 
     const setCursor = (value: string) => {
       if (canvas.style.cursor !== value) canvas.style.cursor = value;
+      if (settingsRef.current?.freeDrag) {
+        if (document.body.style.cursor !== value) document.body.style.cursor = value;
+      }
+    };
+
+    const isPointInCanvas = (clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
     };
 
     const flip = (point: THREE.Vector3) => {
@@ -1225,8 +1622,11 @@ const Lanyard = ({
       body.angular.addScaledVector(up, FLIP_SPIN * direction);
     };
 
-    const onPointerDown = (event: PointerEvent) => {
-      if (!settingsRef.current?.interactive || event.button > 0) return;
+    const beginGrab = (event: PointerEvent) => {
+      const s = settingsRef.current;
+      if (!s?.interactive || event.button > 0 || sim.grab) return;
+      if (s.freeDrag && !isPointInCanvas(event.clientX, event.clientY)) return;
+      ensureBackVideoPlaying();
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
@@ -1238,6 +1638,8 @@ const Lanyard = ({
         target: hit.point.clone(),
       };
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
+      if (settingsRef.current.freeDrag) canvas.style.pointerEvents = 'auto';
+      canvas.style.touchAction = 'none';
       canvas.setPointerCapture?.(event.pointerId);
       setCursor('grabbing');
       event.preventDefault();
@@ -1245,16 +1647,27 @@ const Lanyard = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!settingsRef.current?.interactive) return;
-      toPointer(event);
+      const s = settingsRef.current;
+      if (!s?.interactive) return;
       if (sim.grab) {
+        toPointer(event);
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
         raycaster.ray.at(sim.grab.reach, sim.grab.target);
         start();
         return;
       }
       if (event.pointerType === 'touch') return;
+      if (s.freeDrag && !isPointInCanvas(event.clientX, event.clientY)) {
+        if (hovering) {
+          hovering = false;
+          canvas.style.pointerEvents = 'none';
+          setCursor('');
+        }
+        return;
+      }
+      toPointer(event);
       hovering = !!pickCard();
+      if (s.freeDrag) canvas.style.pointerEvents = hovering ? 'auto' : 'none';
       setCursor(hovering ? 'grab' : '');
     };
 
@@ -1263,14 +1676,29 @@ const Lanyard = ({
       sim.grab = null;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
-      canvas.releasePointerCapture?.(event.pointerId);
+      if (canvas.hasPointerCapture?.(event.pointerId)) {
+        canvas.releasePointerCapture?.(event.pointerId);
+      }
+      const s = settingsRef.current;
+      canvas.style.touchAction = s?.interactive ? 'pan-y' : 'auto';
+      if (s?.freeDrag) {
+        if (event.pointerType !== 'touch' && isPointInCanvas(event.clientX, event.clientY)) {
+          toPointer(event);
+          hovering = !!pickCard();
+        } else {
+          hovering = false;
+        }
+        canvas.style.pointerEvents = hovering && event.pointerType !== 'touch' ? 'auto' : 'none';
+      }
       setCursor(hovering && event.pointerType !== 'touch' ? 'grab' : '');
       start();
     };
 
     const onTouchStart = (event: TouchEvent) => {
-      if (!settingsRef.current?.interactive || event.touches.length !== 1) return;
+      const s = settingsRef.current;
+      if (!s?.interactive || event.touches.length !== 1) return;
       const touch = event.touches[0];
+      if (!isPointInCanvas(touch.clientX, touch.clientY)) return;
       const rect = canvas.getBoundingClientRect();
       pointer.set(
         ((touch.clientX - rect.left) / rect.width) * 2 - 1,
@@ -1280,31 +1708,65 @@ const Lanyard = ({
       if (pickCard()) event.preventDefault();
     };
 
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('pointerdown', beginGrab);
     canvas.addEventListener('lostpointercapture', onPointerUp);
-    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    window.addEventListener('pointerdown', beginGrab, { capture: true });
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('touchstart', onTouchStart, { passive: false, capture: true });
 
     const resize = () => {
+      const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
+      if (s?.freeDrag) {
+        const containerRect = container.getBoundingClientRect();
+        const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+        const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+        stage.offsetX = Math.round(containerRect.left);
+        stage.offsetY = Math.min(720, Math.max(480, Math.round(containerRect.top) + 320));
+        const bottomBleed = Math.min(720, Math.max(480, Math.round(viewportHeight - containerRect.bottom) + 280));
+        stage.width = Math.max(view.width, viewportWidth);
+        stage.height = stage.offsetY + view.height + bottomBleed;
+        stageEl.style.left = `${-stage.offsetX}px`;
+        stageEl.style.top = `${-stage.offsetY}px`;
+        stageEl.style.width = `${stage.width}px`;
+        stageEl.style.height = `${stage.height}px`;
+      } else {
+        stage.offsetX = 0;
+        stage.offsetY = 0;
+        stage.width = view.width;
+        stage.height = view.height;
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(view.width, view.height, false);
+      renderer.setSize(stage.width, stage.height, false);
       apply();
       render();
     };
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    if (container.parentElement) resizeObserver.observe(container.parentElement);
+    resizeObserver.observe(document.documentElement);
+    window.addEventListener('resize', resize);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) start();
+      if (visible) {
+        ensureBackVideoPlaying();
+        start();
+      } else if (backVideoEl && !backVideoEl.paused) {
+        backVideoEl.pause();
+      }
     });
-    intersectionObserver.observe(container);
+    intersectionObserver.observe(stageEl);
     const onVisibility = () => {
-      if (!document.hidden) start();
+      if (!document.hidden) {
+        ensureBackVideoPlaying();
+        start();
+      } else if (backVideoEl && !backVideoEl.paused) {
+        backVideoEl.pause();
+      }
     };
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -1315,21 +1777,28 @@ const Lanyard = ({
       alive = false;
       cancelAnimationFrame(raf);
       applyRef.current = null;
+      releaseBackVideo();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerUp);
+      canvas.removeEventListener('pointerdown', beginGrab);
       canvas.removeEventListener('lostpointercapture', onPointerUp);
-      canvas.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('pointerdown', beginGrab, { capture: true });
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('touchstart', onTouchStart, { capture: true });
+      if (document.body.style.cursor === 'grab' || document.body.style.cursor === 'grabbing') {
+        document.body.style.cursor = '';
+      }
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach((mesh) => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach((material) => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach((texture) => texture.dispose());
       environment.dispose();
       renderer.dispose();
-      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      container.classList.remove('lanyard-above');
+      if (stageEl.parentNode) stageEl.parentNode.removeChild(stageEl);
     };
   }, []);
 
